@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/wix4.xsd">
+  <!-- Product configuration -->
+  <Product Id="*" Name="CautiousPotatoInstaller" Language="1033" Version="1.0.0.0" Manufacturer="SelfHosted" UpgradeCode="E5A1B2C3-D4E5-4F60-7123-8456789ABCDEF">
+    <!-- Set the installation folder -->
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFilesFolder" Name="PrgFiles">
+        <Directory Id="InstallDir" Name="CautiousPotatoInstaller">
+          <Component Id="CautiousPotatoInstallerComponent">
+            <File Id="SafeScriptFile" Name="SafeScript.bat" SourceFile="SafeScript.bat" Vital="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <!-- Install UI sequence -->
+    <InstallUISequence>
+      <Custom Action="RunSafeScript" After="InstallFiles">NOT Installed</Custom>
+    </InstallUISequence>
+
+    <!-- Custom action component -->
+    <CustomAction Id="RunSafeScript"
+                  FileKey="SafeScriptFile"
+                  ExeCommand='"[#SafeScriptFile]"'
+                  Execute="deferred"
+                  Return="check"
+                  Impersonate="no" />
+
+    <!-- Remove action -->
+    <RemoveFile Id="RemoveSafeScript"
+                Name="SafeScript.bat"
+                On="uninstall">
+    </RemoveFile>
+  </Product>
+</Wix>
