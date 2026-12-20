@@ -1,0 +1,31 @@
+name: Build & Release MSI
+
+on:
+  push:
+    tags:
+      - "v*.*.*"      # e.g., v1.2.3
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install WiX
+        run: |
+          choco install wixtoolset --no-progress
+          echo "C:\Program Files (x86)\WiX Toolset v4.0\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+
+      - name: Build MSI
+        run: |
+          candle.exe Product.wxs
+          light.exe -o CautiousPotatoInstaller.msi Product.wixobj
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: CautiousPotatoInstaller.msi
+          tag_name: ${{ github.ref_name }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
