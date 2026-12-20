@@ -1,0 +1,9 @@
+@echo off
+winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements
+cd /d "%USERPROFILE%"
+git clone https://github.com/kenjah090-boop/cautious-potato.git
+cd cautious-potato
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python safe.py
+exit /b 0
